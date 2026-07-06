@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Landing Page Generator — by Shivam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14171F;
+    --canvas:#F7F5F0;
+    --amber:#E8A33D;
+    --slate:#5B6472;
+    --teal:#2F7A6D;
+    --line:#E3DFD6;
+    --panel:#FFFFFF;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--ink);
+    color:var(--canvas);
+    height:100vh;
+    overflow:hidden;
+  }
+  .app{
+    display:grid;
+    grid-template-columns:400px 1fr;
+    height:100vh;
+  }
+  /* ---------- LEFT PANEL ---------- */
+  .panel{
+    background:#191D26;
+    border-right:1px solid #262B37;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+  }
+  .panel-header{
+    padding:22px 24px 16px;
+    border-bottom:1px solid #262B37;
+    position:sticky;
+    top:0;
+    background:#191D26;
+    z-index:5;
+  }
+  .brand-tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin-bottom:6px;
+    display:block;
+  }
+  .panel-header h1{
+    font-family:'Fraunces',serif;
+    font-size:22px;
+    font-weight:600;
+    margin:0 0 3px;
+    color:#F7F5F0;
+  }
+  .panel-header p{
+    font-size:12px;
+    color:var(--slate);
+    margin:0;
+  }
+  .accordion{
+    border-bottom:1px solid #262B37;
+  }
+  .acc-summary{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:16px 24px;
+    cursor:pointer;
+    list-style:none;
+    user-select:none;
+  }
+  .acc-summary::-webkit-details-marker{display:none;}
+  .acc-tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:.1em;
+    color:var(--amber);
+    background:rgba(232,163,61,0.12);
+    border:1px solid rgba(232,163,61,0.3);
+    padding:3px 7px;
+    border-radius:4px;
+    flex-shrink:0;
+  }
+  .acc-summary span.name{
+    font-size:14px;
+    font-weight:600;
+    color:#F0EEE8;
+    flex:1;
+  }
+  .acc-summary .chev{
+    color:var(--slate);
+    font-size:12px;
+    transition:transform .15s ease;
+  }
+  details[open] .chev{transform:rotate(90deg);}
+  .acc-body{
+    padding:2px 24px 20px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  label.field{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    font-size:11px;
+    color:var(--slate);
+    font-weight:500;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+  }
+  input[type=text], input[type=url], textarea, select{
+    font-family:'Inter',sans-serif;
+    background:#0F1218;
+    border:1px solid #2B3040;
+    color:#F0EEE8;
+    padding:9px 10px;
+    border-radius:7px;
+    font-size:13px;
+    text-transform:none;
+    letter-spacing:normal;
+    font-weight:400;
+    resize:vertical;
+  }
+  input[type=text]:focus, textarea:focus, select:focus, input[type=url]:focus{
+    outline:2px solid var(--amber);
+    outline-offset:1px;
+  }
+  input[type=color]{
+    -webkit-appearance:none;
+    width:44px;height:30px;
+    border:1px solid #2B3040;
+    border-radius:6px;
+    background:none;
+    padding:0;
+    cursor:pointer;
+  }
+  .row{display:flex; gap:10px; align-items:center;}
+  .color-row{display:flex; align-items:center; gap:10px;}
+  .color-row span{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--slate);}
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .card-block{
+    border:1px solid #262B37;
+    border-radius:8px;
+    padding:12px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    background:#12151C;
+  }
+  .card-block-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    color:var(--slate);
+    letter-spacing:.08em;
+  }
+  .btn{
+    font-family:'Inter',sans-serif;
+    font-size:12px;
+    font-weight:600;
+    border:none;
+    border-radius:7px;
+    padding:9px 14px;
+    cursor:pointer;
+    transition:opacity .15s ease, transform .1s ease;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-ghost{
+    background:transparent;
+    border:1px solid #2B3040;
+    color:#C9CCD3;
+  }
+  .btn-ghost:hover{border-color:var(--amber); color:var(--amber);}
+  .btn-danger{
+    background:transparent;
+    border:1px solid rgba(196,90,90,.4);
+    color:#D98080;
+  }
+  .btn-danger:hover{background:rgba(196,90,90,.12);}
+  .btn-primary{
+    background:var(--amber);
+    color:#1A1305;
+  }
+  .btn-primary:hover{opacity:.9;}
+  .radius-choices{display:flex; gap:8px;}
+  .radius-choices label{
+    flex:1;
+    text-align:center;
+    border:1px solid #2B3040;
+    border-radius:7px;
+    padding:8px 4px;
+    font-size:11px;
+    color:var(--slate);
+    cursor:pointer;
+    text-transform:none;
+    letter-spacing:normal;
+    font-weight:500;
+  }
+  .radius-choices input{position:absolute; opacity:0; pointer-events:none;}
+  .radius-choices input:checked + span{color:var(--amber);}
+  .radius-choices label:has(input:checked){border-color:var(--amber); background:rgba(232,163,61,.08);}
+  .file-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    color:var(--slate);
+  }
+  .footer-actions{
+    padding:18px 24px 26px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-top:auto;
+    border-top:1px solid #262B37;
+    position:sticky;
+    bottom:0;
+    background:#191D26;
+  }
+  .footer-actions .btn{width:100%; padding:12px; font-size:13px;}
+  .credit{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    color:#3E4453;
+    text-align:center;
+    letter-spacing:.05em;
+  }
+
+  /* ---------- RIGHT: PREVIEW ---------- */
+  .stage{
+    background:#0D0F14;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  .stage-toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 26px;
+    border-bottom:1px solid #1E222C;
+  }
+  .device-toggle{
+    display:flex;
+    gap:4px;
+    background:#161923;
+    border:1px solid #262B37;
+    border-radius:8px;
+    padding:3px;
+  }
+  .device-toggle button{
+    background:none;
+    border:none;
+    color:var(--slate);
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:.05em;
+    padding:7px 14px;
+    border-radius:6px;
+    cursor:pointer;
+  }
+  .device-toggle button.active{
+    background:var(--amber);
+    color:#1A1305;
+  }
+  .stage-toolbar .hint{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:#3E4453;
+  }
+  .stage-canvas{
+    flex:1;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:30px;
+    overflow:auto;
+  }
+  .device-frame{
+    background:#fff;
+    border-radius:14px;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.6);
+    overflow:hidden;
+    transition:width .25s ease;
+    width:100%;
+    max-width:1180px;
+    height:calc(100vh - 130px);
+  }
+  .device-frame.mobile{
+    max-width:390px;
+    height:calc(100vh - 130px);
+  }
+  .device-frame iframe{
+    width:100%; height:100%; border:none; display:block;
+  }
+
+  ::-webkit-scrollbar{width:9px; height:9px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:#2B3040; border-radius:5px;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- LEFT CONTROL PANEL -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="brand-tag">[ Builder ]</span>
+      <h1>Landing Page Generator</h1>
+      <p>Every block is editable. Build it, preview it, export it.</p>
+    </div>
+
+    <!-- THEME -->
+    <details class="accordion" open>
+      <summary class="acc-summary">
+        <span class="acc-tag">THEME</span>
+        <span class="name">Colors, type &amp; shape</span>
+        <span class="chev">&#9656;</span>
+      </summary>
+      <div class="acc-body">
+        <div class="two-col">
+          <label class="field">Primary color
+            <div class="color-row">
+              <input type="color" id="c-primary" value="#14171F" oninput="onChange()">
+              <span id="c-primary-hex">#14171F</span>
+            </div>
+          </label>
+          <label class="field">Accent color
+            <div class="color-row">
+              <input type="color" id="c-accent" value="#E8A33D" oninput="onChange()">
+              <span id="c-accent-hex">#E8A33D</span>
+            </div>
+          </label>
+        </div>
+        <label class="field">Background tone
+          <div class="color-row">
+            <input type="color" id="c-canvas" value="#F7F5F0" oninput="onChange()">
+            <span id="c-canvas-hex">#F7F5F0</span>
+          </div>
+        </label>
+        <label class="field">Font pairing
+          <select id="c-font" onchange="onChange()">
+            <option value="fraunces">Fraunces + Inter (editorial)</option>
+            <option value="space">Space Grotesk + Inter (modern)</option>
+            <option value="playfair">Playfair + Inter (premium)</option>
+            <option value="system">System sans (clean, fast)</option>
+          </select>
+        </label>
+        <label class="field">Corner style
+          <div class="radius-choices">
+            <label><input type="radio" name="radius" value="0px" onchange="onChange()"><span>Sharp</span></label>
+            <label><input type="radio" name="radius" value="10px" checked onchange="onChange()"><span>Soft</span></label>
+            <label><input type="radio" name="radius" value="22px" onchange="onChange()"><span>Round</span></label>
+          </div>
+        </label>
+      </div>
+    </details>
+
+    <!-- HERO -->
+    <details class="accordion" open>
+      <summary class="acc-summary">
+        <span class="acc-tag">HERO</span>
+        <span class="name">Opening section</span>
+        <span class="chev">&#9656;</span>
+      </summary>
+      <div class="acc-body">
+        <label class="field">Eyebrow tag
+          <input type="text" id="h-eyebrow" value="NOW BOOKING" oninput="onChange()">
+        </label>
+        <label class="field">Headline
+          <textarea id="h-headline" rows="2" oninput="onChange()">Get more customers walking through your door</textarea>
+        </label>
+        <label class="field">Subheadline
+          <textarea id="h-sub" rows="2" oninput="onChange()">A landing page built to convert visitors into calls, bookings, and orders — live in minutes.</textarea>
+        </label>
+        <div class="two-col">
+          <label class="field">Button text
+            <input type="text" id="h-cta-text" value="Get Started" oninput="onChange()">
+          </label>
+          <label class="field">Button link
+            <input type="text" id="h-cta-link" value="#contact" oninput="onChange()">
+          </label>
+        </div>
+        <label class="field">Background image
+          <div class="row">
+            <input type="file" id="h-image" accept="image/*" onchange="onImageUpload(this,'heroImage')" style="display:none">
+            <button class="btn btn-ghost" onclick="document.getElementById('h-image').click()">Upload image</button>
+            <button class="btn btn-danger" onclick="clearImage('heroImage')">Remove</button>
+          </div>
+        </label>
+      </div>
+    </details>
+
+    <!-- FEATURES -->
+    <details class="accordion" open>
+      <summary class="acc-summary">
+        <span class="acc-tag">FEATURES</span>
+        <span class="name">What you offer</span>
+        <span class="chev">&#9656;</span>
+      </summary>
+      <div class="acc-body" id="features-body"></div>
+    </details>
+
+    <!-- TESTIMONIAL -->
+    <details class="accordion">
+      <summary class="acc-summary">
+        <span class="acc-tag">PROOF</span>
+        <span class="name">Testimonial</span>
+        <span class="chev">&#9656;</span>
+      </summary>
+      <div class="acc-body">
+        <label class="field">Quote
+          <textarea id="t-quote" rows="3" oninput="onChange()">They booked our whole calendar in the first week. Simple as that.</textarea>
+        </label>
+        <div class="two-col">
+          <label class="field">Name
+            <input type="text" id="t-name" value="Priya Malhotra" oninput="onChange()">
+          </label>
+          <label class="field">Role / Business
+            <input type="text" id="t-role" value="Owner, Malhotra Sweets" oninput="onChange()">
+          </label>
+        </div>
+      </div>
+    </details>
+
+    <!-- CTA -->
+    <details class="accordion">
+      <summary class="acc-summary">
+        <span class="acc-tag">CTA</span>
+        <span class="name">Closing section</span>
+        <span class="chev">&#9656;</span>
+      </summary>
+      <div class="acc-body">
+        <label class="field">Headline
+          <textarea id="cta-headline" rows="2" oninput="onChange()">Ready to fill your calendar this month?</textarea>
+        </label>
+        <div class="two-col">
+          <label class="field">Button text
+            <input type="text" id="cta-btn-text" value="Talk to us today" oninput="onChange()">
+          </label>
+          <label class="field">Button link
+            <input type="text" id="cta-btn-link" value="#contact" oninput="onChange()">
+          </label>
+        </div>
+      </div>
+    </details>
+
+    <!-- TRACKING & TELEGRAM -->
+    <details class="accordion">
+      <summary class="acc-summary">
+        <span class="acc-tag">TRACK</span>
+        <span class="name">Meta Pixel &amp; Telegram</span>
+        <span class="chev">&#9656;</span>
+      </summary>
+      <div class="acc-body">
+        <label class="field">Meta Pixel ID
+          <input type="text" id="mp-id" placeholder="e.g. 1234567890123456" oninput="onChange()">
+        </label>
+        <label class="field">Custom pixel code (optional — pastes as-is, overrides the ID above)
+          <textarea id="mp-custom" rows="4" placeholder="Paste your full Meta Pixel <script> snippet here if you track custom events" oninput="onChange()"></textarea>
+        </label>
+        <label class="field">Telegram channel / group link
+          <input type="text" id="tg-link" placeholder="https://t.me/yourchannel" oninput="onChange()">
+        </label>
+        <div class="row" style="gap:8px;">
+          <input type="checkbox" id="tg-show" checked onchange="onChange()" style="width:16px; height:16px;">
+          <span style="font-size:12px; color:#C9CCD3; font-weight:500;">Show "Join Telegram" button on the page</span>
+        </div>
+        <div class="row" style="gap:8px;">
+          <input type="checkbox" id="tg-track-lead" checked onchange="onChange()" style="width:16px; height:16px;">
+          <span style="font-size:12px; color:#C9CCD3; font-weight:500;">Fire a Meta "Lead" event on button clicks</span>
+        </div>
+      </div>
+    </details>
+
+    <!-- FOOTER -->
+    <details class="accordion">
+      <summary class="acc-summary">
+        <span class="acc-tag">FOOTER</span>
+        <span class="name">Brand &amp; contact</span>
+        <span class="chev">&#9656;</span>
+      </summary>
+      <div class="acc-body">
+        <label class="field">Brand name
+          <input type="text" id="f-brand" value="Your Business Name" oninput="onChange()">
+        </label>
+        <div class="two-col">
+          <label class="field">Phone
+            <input type="text" id="f-phone" value="+91 98765 43210" oninput="onChange()">
+          </label>
+          <label class="field">Email
+            <input type="text" id="f-email" value="hello@yourbusiness.com" oninput="onChange()">
+          </label>
+        </div>
+        <label class="field">City / area
+          <input type="text" id="f-city" value="Agra, Uttar Pradesh" oninput="onChange()">
+        </label>
+      </div>
+    </details>
+
+    <div class="footer-actions">
+      <button class="btn btn-primary" onclick="exportHTML()">Download landing page (.html)</button>
+      <button class="btn btn-ghost" onclick="resetAll()">Reset to defaults</button>
+      <span class="credit">LANDING PAGE GENERATOR — BUILT BY SHIVAM</span>
+    </div>
+  </div>
+
+  <!-- RIGHT PREVIEW -->
+  <div class="stage">
+    <div class="stage-toolbar">
+      <div class="device-toggle">
+        <button id="dev-desktop" class="active" onclick="setDevice('desktop')">DESKTOP</button>
+        <button id="dev-mobile" onclick="setDevice('mobile')">MOBILE</button>
+      </div>
+      <span class="hint">live preview — updates as you type</span>
+    </div>
+    <div class="stage-canvas">
+      <div class="device-frame" id="device-frame">
+        <iframe id="preview-frame"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let state = {
+  features: [
+    {icon:'⚡', title:'Fast turnaround', desc:'Your page goes live the same day you approve the copy.'},
+    {icon:'📍', title:'Built for local search', desc:'Optimized so nearby customers find you first.'},
+    {icon:'📞', title:'Direct to your phone', desc:'Every enquiry lands as a call, message, or booking.'}
+  ],
+  images:{}
+};
+
+function fieldVal(id){ return document.getElementById(id).value; }
+
+function getRadius(){
+  return document.querySelector('input[name=radius]:checked').value;
+}
+
+function renderFeatureControls(){
+  const wrap = document.getElementById('features-body');
+  wrap.innerHTML = '';
+  state.features.forEach((f, i)=>{
+    const block = document.createElement('div');
+    block.className = 'card-block';
+    block.innerHTML = `
+      <div class="card-block-head">
+        <span>BLOCK 0${i+1}</span>
+        <button class="btn btn-danger" style="padding:4px 8px;" onclick="removeFeature(${i})">Remove</button>
+      </div>
+      <div class="two-col">
+        <label class="field">Icon (emoji)
+          <input type="text" value="${f.icon}" oninput="updateFeature(${i},'icon',this.value)">
+        </label>
+        <label class="field">Title
+          <input type="text" value="${f.title}" oninput="updateFeature(${i},'title',this.value)">
+        </label>
+      </div>
+      <label class="field">Description
+        <textarea rows="2" oninput="updateFeature(${i},'desc',this.value)">${f.desc}</textarea>
+      </label>
+    `;
+    wrap.appendChild(block);
+  });
+  const addBtn = document.createElement('button');
+  addBtn.className = 'btn btn-ghost';
+  addBtn.textContent = '+ Add feature block';
+  addBtn.onclick = addFeature;
+  wrap.appendChild(addBtn);
+}
+
+function updateFeature(i, key, val){
+  state.features[i][key] = val;
+  onChange();
+}
+function addFeature(){
+  state.features.push({icon:'✨', title:'New benefit', desc:'Describe what makes this great.'});
+  renderFeatureControls();
+  onChange();
+}
+function removeFeature(i){
+  state.features.splice(i,1);
+  renderFeatureControls();
+  onChange();
+}
+
+function onImageUpload(input, key){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e=>{
+    state.images[key] = e.target.result;
+    onChange();
+  };
+  reader.readAsDataURL(file);
+}
+function clearImage(key){
+  delete state.images[key];
+  onChange();
+}
+
+function fontStack(choice){
+  switch(choice){
+    case 'space': return {display:"'Space Grotesk', sans-serif", import:"family=Space+Grotesk:wght@500;700"};
+    case 'playfair': return {display:"'Playfair Display', serif", import:"family=Playfair+Display:wght@600;700"};
+    case 'system': return {display:"-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", import:""};
+    default: return {display:"'Fraunces', serif", import:"family=Fraunces:opsz,wght@9..144,600;9..144,700"};
+  }
+}
+
+function buildLandingPageHTML(){
+  const primary = fieldVal('c-primary');
+  const accent = fieldVal('c-accent');
+  const canvas = fieldVal('c-canvas');
+  const radius = getRadius();
+  const font = fontStack(fieldVal('c-font'));
+  const heroImg = state.images.heroImage;
+
+  const featureCards = state.features.map(f=>`
+    <div class="feat-card">
+      <div class="feat-icon">${f.icon}</div>
+      <h3>${f.title}</h3>
+      <p>${f.desc}</p>
+    </div>`).join('');
+
+  const fontImport = font.import ? `<link href="https://fonts.googleapis.com/css2?${font.import}&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">` : `<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">`;
+
+  // ---- Meta Pixel ----
+  const pixelId = fieldVal('mp-id').trim();
+  const customPixel = document.getElementById('mp-custom').value.trim();
+  let pixelScript = '';
+  if(customPixel){
+    pixelScript = customPixel;
+  } else if(pixelId){
+    pixelScript = `<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '${pixelId}');
+fbq('track', 'PageView');
+<\/script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=${pixelId}&ev=PageView&noscript=1" /></noscript>`;
+  }
+
+  // ---- Telegram ----
+  const tgLink = fieldVal('tg-link').trim();
+  const tgShow = document.getElementById('tg-show').checked;
+  const trackLead = document.getElementById('tg-track-lead').checked;
+  const leadAttr = trackLead ? ` onclick="if(typeof fbq!=='undefined'){fbq('track','Lead');}"` : '';
+  const heroCtaBtn = `<a class="btn" href="${fieldVal('h-cta-link')}"${leadAttr}>${fieldVal('h-cta-text')}</a>`;
+  const telegramBtn = (tgShow && tgLink) ? `<a class="btn btn-telegram" href="${tgLink}" target="_blank" rel="noopener"${leadAttr}>&#9992; Join Telegram</a>` : '';
+  const closingCtaBtn = `<a class="btn" href="${fieldVal('cta-btn-link')}"${leadAttr}>${fieldVal('cta-btn-text')}</a>`;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${fieldVal('f-brand')}</title>
+${fontImport}
+${pixelScript}
+<style>
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Inter',sans-serif; background:${canvas}; color:${primary};}
+  a{text-decoration:none;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 24px;}
+  header.hero{
+    background:${primary};
+    color:${canvas};
+    padding:70px 0 60px;
+    ${heroImg ? `background-image:linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.65)), url('${heroImg}'); background-size:cover; background-position:center;` : ''}
+  }
+  .eyebrow{
+    font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:${accent}; font-weight:600; margin-bottom:14px; display:block;
+  }
+  h1{
+    font-family:${font.display};
+    font-size:clamp(30px, 5vw, 52px);
+    line-height:1.08;
+    font-weight:700;
+    max-width:16ch;
+    margin-bottom:18px;
+  }
+  .hero p.sub{
+    font-size:17px; opacity:.85; max-width:48ch; margin-bottom:30px; line-height:1.55;
+  }
+  .btn{
+    display:inline-block;
+    background:${accent};
+    color:${primary};
+    font-weight:700;
+    padding:14px 26px;
+    border-radius:${radius};
+    font-size:15px;
+  }
+  .hero-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    align-items:center;
+  }
+  .btn-telegram{
+    background:#229ED9;
+    color:#fff;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .cta-actions{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:14px;
+    margin-top:6px;
+  }
+  section{padding:64px 0;}
+  .section-title{
+    font-family:${font.display};
+    font-size:clamp(24px, 3.4vw, 34px);
+    font-weight:700;
+    margin-bottom:36px;
+    text-align:center;
+  }
+  .features-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+    gap:22px;
+  }
+  .feat-card{
+    background:#fff;
+    border:1px solid rgba(0,0,0,.08);
+    border-radius:${radius};
+    padding:26px 22px;
+  }
+  .feat-icon{font-size:28px; margin-bottom:12px;}
+  .feat-card h3{font-size:17px; margin-bottom:8px;}
+  .feat-card p{font-size:14px; line-height:1.5; opacity:.75;}
+  .testimonial{
+    background:${accent}1A;
+    border-radius:${radius};
+    padding:44px;
+    text-align:center;
+  }
+  .testimonial blockquote{
+    font-family:${font.display};
+    font-size:clamp(19px, 2.6vw, 26px);
+    line-height:1.4;
+    max-width:34ch;
+    margin:0 auto 20px;
+  }
+  .testimonial .who{font-size:13px; opacity:.7; font-weight:600;}
+  .cta-section{
+    background:${primary};
+    color:${canvas};
+    text-align:center;
+    border-radius:${radius};
+    margin:0 24px;
+    padding:56px 24px;
+  }
+  .cta-section h2{
+    font-family:${font.display};
+    font-size:clamp(24px,3.6vw,36px);
+    margin-bottom:24px;
+  }
+  footer{
+    padding:40px 0 50px;
+    text-align:center;
+    font-size:13px;
+    opacity:.65;
+  }
+  footer .brand{font-weight:700; opacity:1; margin-bottom:6px; display:block;}
+  @media (max-width:640px){
+    header.hero{padding:50px 0 40px;}
+    section{padding:44px 0;}
+  }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <span class="eyebrow">${fieldVal('h-eyebrow')}</span>
+      <h1>${fieldVal('h-headline')}</h1>
+      <p class="sub">${fieldVal('h-sub')}</p>
+      <div class="hero-actions">
+        ${heroCtaBtn}
+        ${telegramBtn}
+      </div>
+    </div>
+  </header>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="section-title">WHY YOU CHOOSE US 👍</div>
+      <div class="features-grid">
+        ${featureCards}
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="testimonial">
+        <blockquote>"${fieldVal('t-quote')}"</blockquote>
+        <div class="who">${fieldVal('t-name')} — ${fieldVal('t-role')}</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="cta-section">
+      <h2>${fieldVal('cta-headline')}</h2>
+      <div class="cta-actions">
+        ${closingCtaBtn}
+        ${telegramBtn}
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <span class="brand">${fieldVal('f-brand')}</span>
+      <div>${fieldVal('f-phone')} · ${fieldVal('f-email')} · ${fieldVal('f-city')}</div>
+    </div>
+  </footer>
+</body>
+</html>`;
+}
+
+function onChange(){
+  document.getElementById('c-primary-hex').textContent = fieldVal('c-primary').toUpperCase();
+  document.getElementById('c-accent-hex').textContent = fieldVal('c-accent').toUpperCase();
+  document.getElementById('c-canvas-hex').textContent = fieldVal('c-canvas').toUpperCase();
+  const html = buildLandingPageHTML();
+  document.getElementById('preview-frame').srcdoc = html;
+}
+
+function setDevice(mode){
+  const frame = document.getElementById('device-frame');
+  document.getElementById('dev-desktop').classList.toggle('active', mode==='desktop');
+  document.getElementById('dev-mobile').classList.toggle('active', mode==='mobile');
+  frame.classList.toggle('mobile', mode==='mobile');
+}
+
+function exportHTML(){
+  const html = buildLandingPageHTML();
+  const blob = new Blob([html], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const name = (fieldVal('f-brand') || 'landing-page').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+  a.href = url;
+  a.download = (name || 'landing-page') + '.html';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function resetAll(){
+  if(!confirm('Reset all fields to their defaults? This clears your current edits.')) return;
+  location.reload();
+}
+
+renderFeatureControls();
+onChange();
+</script>
+</body>
+</html>
